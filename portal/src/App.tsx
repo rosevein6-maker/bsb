@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { RequireEmployee, RequireManager, RequireOwner } from './auth/guards'
 import { DemoBanner } from './components/ui'
@@ -6,10 +6,14 @@ import { AdminDashboard, AdminLayout, AdminLogin } from './pages/admin/AdminShel
 import { ApproversPage, AuditPage, CalendarPage, EmployeesPage, PolicyPage, WagesPage } from './pages/admin/AdminPages'
 import { EmployeeHome, EmployeeLayout, EmployeeLogin, EmployeeMe, EmployeeSignup } from './pages/employee/EmployeePages'
 
+// 단일 HTML 파일 빌드(npm run build:single)나 file:// 로 열 때는 해시 주소(#/admin)를 쓴다.
+const Router =
+  import.meta.env.VITE_SINGLE_FILE === '1' || location.protocol === 'file:' ? HashRouter : BrowserRouter
+
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <Router>
         <DemoBanner />
         <Routes>
           {/* 직원 앱 */}
@@ -46,7 +50,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
+      </Router>
     </AuthProvider>
   )
 }

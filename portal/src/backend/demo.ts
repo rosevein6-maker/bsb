@@ -63,10 +63,23 @@ export interface Storage {
   setItem(k: string, v: string): void
 }
 
+/** localStorage를 못 쓰는 환경(샌드박스 미리보기 등)에서는 메모리에 저장한다. */
+function defaultStorage(): Storage {
+  try {
+    const ls = globalThis.localStorage
+    ls.setItem('__t', '1')
+    ls.removeItem('__t')
+    return ls
+  } catch {
+    const m = new Map<string, string>()
+    return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) }
+  }
+}
+
 export class DemoBackend implements Backend {
   mode = 'demo' as const
   private listeners = new Set<() => void>()
-  constructor(private store: Storage = globalThis.localStorage) {}
+  constructor(private store: Storage = defaultStorage()) {}
 
   private load(): DemoDB {
     const raw = this.store.getItem(KEY)
