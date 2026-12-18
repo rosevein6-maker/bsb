@@ -3,9 +3,7 @@ import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { backend } from '../../backend'
 import { useAuth } from '../../auth/AuthContext'
 import { EMP_TYPE_LABEL } from '../../domain/access'
-import { DAY_KIND_LABEL, dayKind, dowKo, nextPaidHoliday, todayKST } from '../../domain/calendar'
-import { policyAt } from '../../domain/policy'
-import { ErrorText, LoginForm, useLoad } from '../../components/ui'
+import { ErrorText, LoginForm } from '../../components/ui'
 
 export function EmployeeLogin() {
   const { user, employee, loginEmployee } = useAuth()
@@ -118,59 +116,10 @@ export function EmployeeLayout() {
         <NavLink to="/" end>
           홈
         </NavLink>
+        <NavLink to="/request">신청</NavLink>
+        <NavLink to="/records">내 기록</NavLink>
         <NavLink to="/me">내 정보</NavLink>
       </nav>
-    </div>
-  )
-}
-
-export function EmployeeHome() {
-  const today = todayKST()
-  const year = Number(today.slice(0, 4))
-  const { data, error } = useLoad(async () => {
-    const [policies, cal, calNext] = await Promise.all([
-      backend.listPolicyVersions(),
-      backend.listCalendar(year),
-      backend.listCalendar(year + 1),
-    ])
-    return { policies, cal: [...cal, ...calNext] }
-  }, [year])
-  if (error) return <ErrorText error={error} />
-  if (!data) return <p>불러오는 중…</p>
-  const pv = policyAt(data.policies, today)
-  const kind = pv ? dayKind(today, pv.data, data.cal) : null
-  const next = nextPaidHoliday(today, data.cal)
-  return (
-    <div className="stack">
-      <section className="card">
-        <h2>
-          오늘 {today} ({dowKo(today)})
-        </h2>
-        {kind && (
-          <p>
-            <span className={`tag k-${kind.kind}`}>{DAY_KIND_LABEL[kind.kind]}</span> {kind.name}
-          </p>
-        )}
-        {pv && (
-          <p className="muted">
-            근무시간 {pv.data.work_start}~{pv.data.work_end} · 휴게 {pv.data.break_default[0]}~{pv.data.break_default[1]}
-          </p>
-        )}
-      </section>
-      <section className="card">
-        <h2>다음 유급휴일</h2>
-        {next ? (
-          <p>
-            {next.date} ({dowKo(next.date)}) {next.name}
-          </p>
-        ) : (
-          <p className="muted">등록된 휴일이 없습니다.</p>
-        )}
-      </section>
-      <section className="card muted">
-        <h2>준비 중</h2>
-        <p>출퇴근 기록, 휴가·반차 신청, 지각·조퇴 통지, 초과근로 신청은 2단계에서 제공됩니다.</p>
-      </section>
     </div>
   )
 }

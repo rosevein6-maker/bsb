@@ -97,3 +97,47 @@ input:focus, select:focus { outline: 2px solid var(--brand-2); outline-offset: -
 .k-company_closure { background: #fff1d6; color: #7a4a00; }
 .k-workday { background: #e5f2e9; color: #1e5a33; }
 .k-unpaid_off { background: #eceff3; color: #44505c; }
+
+/* ---------- 2단계 ---------- */
+textarea { font: inherit; padding: 0.55rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+fieldset { border: 0; padding: 0; margin: 0; }
+.center { text-align: center; }
+.big-time { font-size: 1.4rem; font-weight: 700; margin: 0.6rem 0; }
+.btn.huge { width: 100%; padding: 1rem; font-size: 1.25rem; font-weight: 700; border-radius: 12px; margin: 0.4rem 0; }
+.clock details { margin: 0.4rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.notice-card { background: #fff8e6; border-color: #f2dca6; }
+.chip { display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 999px; background: #fff; border: 1px solid #e3c77f; text-decoration: none; font-size: 0.82rem; }
+.mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0.4rem 0 0.6rem; }
+@media (min-width: 760px) { .mini-stats { grid-template-columns: repeat(6, 1fr); } }
+.mini-stat { background: #f7f9fb; border-radius: 8px; padding: 0.5rem 0.6rem; }
+.mini-stat .v { font-weight: 700; font-size: 1.05rem; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 0.4rem 0.8rem; cursor: pointer; }
+.seg.small button { font-size: 0.85rem; padding: 0.3rem 0.7rem; }
+.seg button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.errors { color: var(--danger); margin: 0; padding-left: 1.2rem; }
+.warnings { color: #7a4a00; background: #fff8e6; border-radius: 8px; margin: 0; padding: 0.5rem 0.5rem 0.5rem 1.6rem; }
+.warnings.small { font-size: 0.8rem; padding: 0.3rem 0.3rem 0.3rem 1.4rem; }
+.day-hint { background: #f7f9fb; border-radius: 8px; padding: 0.4rem 0.6rem; }
+.table.compact th, .table.compact td { padding: 0.35rem 0.5rem; font-size: 0.85rem; }
+.row-off td { background: #fafbfc; color: var(--muted); }
+.row-missing td { background: #fff4f2; }
+.warn-dot { color: var(--danger); font-size: 0.75rem; margin-left: 4px; }
+.warn { color: var(--danger); font-weight: 700; }
+.tag.st-pending, .tag.st-reschedule_proposed { background: #fff1d6; color: #7a4a00; }
+.tag.st-approved { background: #e5f2e9; color: #1e5a33; }
+.tag.st-rejected, .tag.st-cancelled { background: #eceff3; color: #6b7785; text-decoration: line-through; }
+.req-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.req { border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.7rem; display: flex; flex-direction: column; gap: 4px; }
+.req .req-list .req { border: 0; padding: 0; }
+.badge { display: inline-block; min-width: 1.4em; padding: 0 6px; border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.75rem; text-align: center; margin-left: 4px; }
+.decision { border-top: 1px dashed var(--line); padding-top: 0.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.team-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.team { border-collapse: collapse; font-size: 0.75rem; }
+.team th, .team td { border: 1px solid var(--line); padding: 2px 3px; min-width: 34px; text-align: center; vertical-align: top; }
+.team tbody th { position: sticky; left: 0; background: #fff; min-width: 70px; text-align: left; padding: 4px 6px; }
+.team td.k-workday, .team th.k-workday { background: #fff; color: inherit; }
+.team .code { font-weight: 700; color: var(--brand); }
+.team .code.pending { color: #b07800; font-weight: 400; }
+.team .hrs { color: var(--muted); }
+.plain { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }

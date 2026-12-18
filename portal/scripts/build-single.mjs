@@ -19,6 +19,6 @@ html = html
   .replace(/href="\/icon\.svg"/g, `href="${icon}"`)
   .replace('</body>', () => `<script type="module">${jsCode}</script>\n</body>`)
 
-const out = fileURLToPath(new URL('../../docs/경영지원포탈_1단계_데모.html', import.meta.url))
+const out = fileURLToPath(new URL('../../docs/경영지원포탈_데모.html', import.meta.url))
 writeFileSync(out, html)
 console.log('written', out, (html.length / 1024).toFixed(0) + ' KB')

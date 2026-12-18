@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:db": "psql -v ON_ERROR_STOP=1 -f supabase/tests/auth_stub.sql -f supabase/migrations/0001_init.sql -f supabase/tests/rls_test.sql",
+    "test:db": "bash scripts/test-db.sh",
     "test:e2e": "node e2e/smoke.mjs",
     "build:single": "VITE_SINGLE_FILE=1 vite build && node scripts/build-single.mjs"
   },

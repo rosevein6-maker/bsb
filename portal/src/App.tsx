@@ -4,7 +4,9 @@ import { RequireEmployee, RequireManager, RequireOwner } from './auth/guards'
 import { DemoBanner } from './components/ui'
 import { AdminDashboard, AdminLayout, AdminLogin } from './pages/admin/AdminShell'
 import { ApproversPage, AuditPage, CalendarPage, EmployeesPage, PolicyPage, WagesPage } from './pages/admin/AdminPages'
-import { EmployeeHome, EmployeeLayout, EmployeeLogin, EmployeeMe, EmployeeSignup } from './pages/employee/EmployeePages'
+import { EmployeeLayout, EmployeeLogin, EmployeeMe, EmployeeSignup } from './pages/employee/EmployeePages'
+import { EmployeeHome, MyRecordsPage, RequestPage } from './pages/employee/WorkPages'
+import { InboxPage, OfficeIpPage, RecordsAdminPage, TeamCalendarPage } from './pages/admin/WorkAdminPages'
 
 // 단일 HTML 파일 빌드(npm run build:single)나 file:// 로 열 때는 해시 주소(#/admin)를 쓴다.
 const Router =
@@ -27,6 +29,8 @@ export default function App() {
             }
           >
             <Route index element={<EmployeeHome />} />
+            <Route path="request" element={<RequestPage />} />
+            <Route path="records" element={<MyRecordsPage />} />
             <Route path="me" element={<EmployeeMe />} />
           </Route>
 
@@ -41,6 +45,10 @@ export default function App() {
             }
           >
             <Route index element={<AdminDashboard />} />
+            <Route path="inbox" element={<InboxPage />} />
+            <Route path="team" element={<TeamCalendarPage />} />
+            <Route path="records" element={<RecordsAdminPage />} />
+            <Route path="office" element={<RequireOwner><OfficeIpPage /></RequireOwner>} />
             <Route path="employees" element={<EmployeesPage />} />
             <Route path="calendar" element={<CalendarPage />} />
             <Route path="policy" element={<PolicyPage />} />

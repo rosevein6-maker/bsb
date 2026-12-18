@@ -9,7 +9,12 @@ import type {
   WageTerm,
   WageTermInput,
   Policy,
+  NewRequest,
+  OfficeIp,
+  TimeRecord,
+  WorkRequest,
 } from '../domain/types'
+import type { Decision } from '../domain/requests'
 
 export interface AuthUser {
   id: string
@@ -46,6 +51,25 @@ export interface Backend {
   removeApprover(userId: string): Promise<void>
   // 감사 로그
   listAudit(limit: number): Promise<AuditLog[]>
+
+  // ---- 2단계: 출퇴근 (서버 시각 기록) ----
+  clockIn(): Promise<TimeRecord>
+  clockOut(opts: { skipBreak: boolean; breakWorkMinutes: number }): Promise<TimeRecord>
+  myRecords(from: string, to: string): Promise<TimeRecord[]>
+  listRecords(from: string, to: string): Promise<TimeRecord[]> // 관리자
+  // ---- 신청·승인 ----
+  myRequests(): Promise<WorkRequest[]>
+  listRequests(from: string): Promise<WorkRequest[]> // 관리자: date_to >= from 이거나 대기 중인 건
+  submitRequest(r: NewRequest): Promise<WorkRequest>
+  cancelRequest(id: string): Promise<void>
+  respondProposal(id: string, accept: boolean): Promise<void>
+  decideRequest(id: string, d: Decision, note: string, proposed?: { from: string; to: string }): Promise<void>
+  addSuspension(employeeId: string, from: string, to: string, note: string): Promise<void> // 대표
+  // ---- 사무실 IP (표시용) ----
+  listOfficeIps(): Promise<OfficeIp[]>
+  saveOfficeIp(ip: OfficeIp): Promise<void>
+  removeOfficeIp(ip: string): Promise<void>
+  myIp(): Promise<string | null>
 }
 
 export class AppError extends Error {}

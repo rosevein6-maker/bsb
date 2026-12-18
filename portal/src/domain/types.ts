@@ -44,6 +44,7 @@ export interface CalendarDay {
   kind: DayKind
   name: string
   note: string
+  substitute_of?: string | null // 휴일 대체: 맞바꾼 날짜 (§10③)
 }
 
 export interface PolicyVersion {
@@ -107,4 +108,90 @@ export interface Policy {
   pay_day: number
   retire_settlement_days: number
   probation_max_months: number
+}
+
+/* ---------------- 2단계: 근태 기록·신청 ---------------- */
+
+export interface TimeRecord {
+  id: string
+  employee_id: string
+  work_date: string // 출근한 날(KST)
+  clock_in: string // ISO
+  clock_out: string | null
+  skip_break: boolean // 정확히 4시간 근로일 휴게 미사용 요청 (§8③)
+  break_work_minutes: number // 휴게시간 중 실제 근무한 분 (§8③)
+  in_office: boolean | null // 사무실 IP 일치 여부(표시만, 결정 5)
+  out_office: boolean | null
+  source: 'app' | 'correction'
+  created_at: string
+}
+
+export type RequestKind =
+  | 'leave' // 월차·연차 (1일/반일)
+  | 'late' // 지각 통지
+  | 'early_leave' // 조퇴 통지
+  | 'absence' // 결근 통지
+  | 'unpaid_leave' // 무급휴무 (§19②)
+  | 'suspension' // 정직 (관리자 입력)
+  | 'overtime' // 연장·휴일·야간 근로 (사전/사후)
+  | 'statutory_leave' // 법정휴가·휴직 (§17)
+  | 'correction' // 출퇴근 정정
+
+export type LeaveUnit = 'DAY' | 'HALF_AM' | 'HALF_PM'
+export type RequestStatus = 'pending' | 'approved' | 'rejected' | 'reschedule_proposed' | 'cancelled'
+
+export interface RequestDetails {
+  // 초과근로
+  directed?: boolean // 회사 지시·묵인 확인(사후 보고)
+  tasks?: string[] // 지게차 점검·작업 준비·입출고 마감·대기
+  part_time_consent?: boolean
+  // 정정
+  clock_in?: string // HH:MM
+  clock_out?: string // HH:MM
+  out_next_day?: boolean
+  skip_break?: boolean
+  break_work_minutes?: number
+  // 무급휴무
+  return_date?: string
+  // 지각·조퇴: 예정 시각
+  expected_time?: string
+}
+
+export interface WorkRequest {
+  id: string
+  employee_id: string
+  kind: RequestKind
+  subkind: string | null
+  date_from: string
+  date_to: string
+  unit: LeaveUnit | null
+  start_time: string | null // HH:MM (초과근로)
+  end_time: string | null
+  end_next_day: boolean
+  minutes: number // 초과근로 예정 분 / 휴가 사용 분
+  reason: string
+  timing: 'pre' | 'post' | null
+  leave_class: 'legal' | 'contract' | null
+  details: RequestDetails
+  warnings: string[]
+  status: RequestStatus
+  created_at: string
+  decided_by_email: string | null
+  decided_at: string | null
+  decision_note: string
+  proposed_from: string | null
+  proposed_to: string | null
+  original_from: string | null
+  original_to: string | null
+  company_caused_delay: boolean
+}
+
+export type NewRequest = Pick<
+  WorkRequest,
+  'kind' | 'subkind' | 'date_from' | 'date_to' | 'unit' | 'start_time' | 'end_time' | 'end_next_day' | 'minutes' | 'reason' | 'timing' | 'leave_class' | 'details' | 'warnings'
+>
+
+export interface OfficeIp {
+  ip: string
+  label: string
 }

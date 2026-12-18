@@ -13,7 +13,12 @@ import type {
   RoleAssignment,
   WageTerm,
   WageTermInput,
+  NewRequest,
+  OfficeIp,
+  TimeRecord,
+  WorkRequest,
 } from '../domain/types'
+import type { Decision } from '../domain/requests'
 import { AppError, type AuthUser, type Backend } from './types'
 
 function check<R extends { data: unknown; error: { message: string } | null }>(res: R): NonNullable<R['data']> {
@@ -123,5 +128,72 @@ export class SupabaseBackend implements Backend {
 
   async listAudit(limit: number) {
     return check(await this.sb.from('audit_logs').select('*').order('at', { ascending: false }).limit(limit)) as AuditLog[]
+  }
+
+  /* ---------------- 2단계 ---------------- */
+  async clockIn() {
+    return check(await this.sb.rpc('clock_in')) as TimeRecord
+  }
+  async clockOut(o: { skipBreak: boolean; breakWorkMinutes: number }) {
+    return check(await this.sb.rpc('clock_out', { p_skip_break: o.skipBreak, p_break_work_minutes: o.breakWorkMinutes })) as TimeRecord
+  }
+  async myRecords(from: string, to: string) {
+    const emp = await this.myEmployee()
+    if (!emp) return []
+    return check(
+      await this.sb.from('time_records').select('*').eq('employee_id', emp.id).gte('work_date', from).lte('work_date', to),
+    ) as TimeRecord[]
+  }
+  async listRecords(from: string, to: string) {
+    return check(await this.sb.from('time_records').select('*').gte('work_date', from).lte('work_date', to)) as TimeRecord[]
+  }
+  async myRequests() {
+    const emp = await this.myEmployee()
+    if (!emp) return []
+    return check(
+      await this.sb.from('requests').select('*').eq('employee_id', emp.id).order('created_at', { ascending: false }),
+    ) as WorkRequest[]
+  }
+  async listRequests(from: string) {
+    return check(
+      await this.sb
+        .from('requests')
+        .select('*')
+        .or(`date_to.gte.${from},status.eq.pending,status.eq.reschedule_proposed`)
+        .order('created_at', { ascending: false }),
+    ) as WorkRequest[]
+  }
+  async submitRequest(r: NewRequest) {
+    const emp = await this.myEmployee()
+    if (!emp) throw new AppError('직원 명부에 연결된 계정이 아닙니다.')
+    return check(await this.sb.from('requests').insert({ ...r, employee_id: emp.id }).select().single()) as WorkRequest
+  }
+  async cancelRequest(id: string) {
+    check(await this.sb.rpc('cancel_request', { p_id: id }))
+  }
+  async respondProposal(id: string, accept: boolean) {
+    check(await this.sb.rpc('respond_proposal', { p_id: id, p_accept: accept }))
+  }
+  async decideRequest(id: string, d: Decision, note: string, proposed?: { from: string; to: string }) {
+    check(
+      await this.sb.rpc('decide_request', {
+        p_id: id, p_decision: d, p_note: note, p_from: proposed?.from ?? null, p_to: proposed?.to ?? null,
+      }),
+    )
+  }
+  async addSuspension(employeeId: string, from: string, to: string, note: string) {
+    check(await this.sb.rpc('add_suspension', { p_employee_id: employeeId, p_from: from, p_to: to, p_note: note }))
+  }
+  async listOfficeIps() {
+    return check(await this.sb.from('office_ips').select('ip,label').order('ip')) as OfficeIp[]
+  }
+  async saveOfficeIp(ip: OfficeIp) {
+    check(await this.sb.from('office_ips').upsert(ip))
+  }
+  async removeOfficeIp(ip: string) {
+    check(await this.sb.from('office_ips').delete().eq('ip', ip))
+  }
+  async myIp() {
+    return check(await this.sb.rpc('my_ip')) as string | null
   }
 }

@@ -479,6 +479,11 @@ export function CalendarPage() {
     e.preventDefault()
     setErr(null)
     if (!form.name.trim()) return setErr('이름을 입력하세요.')
+    if (form.substitute_of) {
+      const other = data?.find((c) => c.date === form.substitute_of)
+      if (other?.kind === 'labor_day') return setErr('노동절은 대체할 수 없습니다(§10③).')
+      if (!form.note.trim()) return setErr('휴일 대체는 합의 근거를 메모에 남기세요(§10③: 직원 사전 합의 또는 근로자대표 서면 합의).')
+    }
     try {
       await backend.saveCalendarDay({ ...form, name: form.name.trim() })
       setForm({ ...form, name: '', note: '' })
@@ -526,7 +531,11 @@ export function CalendarPage() {
             ))}
           </select>
           <input placeholder="이름 (예: 임시공휴일)" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <input placeholder="메모" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+          <input placeholder="메모 (합의 근거 등)" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
+          <label className="inline small" title="휴일 대체(§10③): 원래 휴일과 맞바꾼 근무일">
+            대체 상대일
+            <input type="date" value={form.substitute_of ?? ''} onChange={(e) => setForm({ ...form, substitute_of: e.target.value || null })} />
+          </label>
           <button className="btn primary">추가/수정</button>
         </form>
       )}
@@ -551,7 +560,10 @@ export function CalendarPage() {
                 <span className={`tag k-${d.kind}`}>{DAY_KIND_LABEL[d.kind]}</span>
               </td>
               <td>{d.name}</td>
-              <td className="muted">{d.note}</td>
+              <td className="muted">
+                {d.note}
+                {d.substitute_of && ` (↔ ${d.substitute_of})`}
+              </td>
               {owner && (
                 <td>
                   <button className="btn small" onClick={() => setForm({ ...d })}>
