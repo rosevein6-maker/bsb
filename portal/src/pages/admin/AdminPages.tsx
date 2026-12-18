@@ -7,6 +7,7 @@ import { HEADCOUNT_EFFECTS, policyAt } from '../../domain/policy'
 import type { CalendarDay, DayKind, EmpType, Employee, EmployeeInput, Policy } from '../../domain/types'
 import { fixedOtAmount, formatHourly, formatWon, hourlyWage, monthlyOrdinaryWage } from '../../domain/wage'
 import { ErrorText, useLoad } from '../../components/ui'
+import { ask, notify } from '../../components/dialog'
 
 /* ---------------- 직원 명부 ---------------- */
 
@@ -382,7 +383,7 @@ export function PolicyPage() {
     setMsg(null)
     const base = policyAt(data, from) ?? latest
     const next = !base.data.headcount_5plus
-    if (!confirm(`${from}부터 "${next ? '5인 이상' : '5인 미만'}" 규정을 적용합니다. 계속할까요?`)) return
+    if (!(await ask(`${from}부터 "${next ? '5인 이상' : '5인 미만'}" 규정을 적용합니다. 계속할까요?`))) return
     try {
       await backend.addPolicyVersion(from, { ...base.data, headcount_5plus: next }, note || `5인 스위치 → ${next ? '5인 이상' : '5인 미만'}`)
       setMsg('새 규정 버전을 저장했습니다.')
@@ -493,8 +494,8 @@ export function CalendarPage() {
     }
   }
   const remove = async (d: CalendarDay) => {
-    if (d.kind === 'labor_day') return alert('노동절은 삭제·대체할 수 없습니다(§10③).')
-    if (!confirm(`${d.date} ${d.name}을(를) 삭제할까요?`)) return
+    if (d.kind === 'labor_day') return notify('노동절은 삭제·대체할 수 없습니다(§10③).')
+    if (!(await ask(`${d.date} ${d.name}을(를) 삭제할까요?`))) return
     try {
       await backend.deleteCalendarDay(d.date)
       reload()
@@ -625,7 +626,7 @@ export function ApproversPage() {
                 <button
                   className="btn small danger"
                   onClick={async () => {
-                    if (!confirm('지정 담당자를 해제할까요?')) return
+                    if (!(await ask('지정 담당자를 해제할까요?'))) return
                     try {
                       await backend.removeApprover(approver.user_id)
                       reload()

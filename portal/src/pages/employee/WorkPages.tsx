@@ -10,6 +10,7 @@ import {
 import { addMonths, daysBetween, fmtHours, fmtMinutes, isoToDayMinutes, minToHhmm, monthRange } from '../../domain/time'
 import type { Employee, LeaveUnit, NewRequest, RequestKind, WorkRequest } from '../../domain/types'
 import { ErrorText, useLoad } from '../../components/ui'
+import { ask } from '../../components/dialog'
 import { useWorkCtx, type WorkCtx } from '../../components/workctx'
 
 /* ---------------- 홈: 출퇴근 버튼 + 이번 달 요약 ---------------- */
@@ -424,7 +425,7 @@ export function MyRecordsPage() {
                 </>
               )}
               {canCancel(r) && (
-                <button className="btn small danger" onClick={() => confirm('신청을 취소할까요?') && act(() => backend.cancelRequest(r.id))}>취소</button>
+                <button className="btn small danger" onClick={async () => (await ask('신청을 취소할까요?')) && act(() => backend.cancelRequest(r.id))}>취소</button>
               )}
             </>
           )}

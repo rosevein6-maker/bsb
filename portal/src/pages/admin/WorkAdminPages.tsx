@@ -8,6 +8,7 @@ import { allowedDecisions, isNotice, type Decision } from '../../domain/requests
 import { addMonths, daysBetween, fmtHours, monthRange } from '../../domain/time'
 import type { Employee, WorkRequest } from '../../domain/types'
 import { ErrorText, useLoad } from '../../components/ui'
+import { ask } from '../../components/dialog'
 import { useWorkCtx } from '../../components/workctx'
 import { MonthTable, RequestList } from '../employee/WorkPages'
 
@@ -282,7 +283,7 @@ function SuspensionForm({ emp, onDone }: { emp: Employee; onDone: () => void }) 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setErr(null)
-    if (!confirm(`${emp.name}: ${from}~${to} 정직(무급)을 기록할까요?`)) return
+    if (!(await ask(`${emp.name}: ${from}~${to} 정직(무급)을 기록할까요?`))) return
     try {
       await backend.addSuspension(emp.id, from, to, note)
       setNote('')
