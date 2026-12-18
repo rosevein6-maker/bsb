@@ -52,8 +52,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await backend.signIn(email, password)
     const emp = await backend.myEmployee()
     if (!canUseEmployeeApp(emp, todayKST())) {
+      const roles = await backend.myRoles()
       await backend.signOut()
-      throw new AppError('직원 명부에 등록된 재직 직원 계정이 아닙니다. 관리자에게 문의하세요.')
+      throw new AppError(
+        roles.length
+          ? '관리자 계정입니다. 아래 "관리자 로그인 →"으로 들어가세요.'
+          : '직원 명부에 등록된 재직 직원 계정이 아닙니다. 관리자에게 문의하세요.',
+      )
     }
     await refresh()
   }

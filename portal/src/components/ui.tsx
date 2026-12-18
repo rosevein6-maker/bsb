@@ -4,9 +4,29 @@ import { DEMO_ADMIN } from '../backend/demo'
 
 export function DemoBanner() {
   if (backend.mode !== 'demo') return null
+  return <div className="demo-banner">데모 모드 — 데이터가 이 브라우저에만 저장됩니다.</div>
+}
+
+/** 데모 모드 로그인 화면 안내 + 바로 로그인 버튼 */
+export function DemoLoginHelp({ kind, onPick }: { kind: 'admin' | 'employee'; onPick: (email: string, password: string) => void }) {
+  if (backend.mode !== 'demo') return null
   return (
-    <div className="demo-banner">
-      데모 모드 — 데이터가 이 브라우저에만 저장됩니다. (관리자 데모 계정: {DEMO_ADMIN.email} / {DEMO_ADMIN.password})
+    <div className="demo-help">
+      {kind === 'admin' ? (
+        <>
+          <p>
+            데모 관리자 계정: <b>{DEMO_ADMIN.email}</b> / <b>{DEMO_ADMIN.password}</b>
+          </p>
+          <button type="button" className="btn" onClick={() => onPick(DEMO_ADMIN.email, DEMO_ADMIN.password)}>
+            데모 관리자로 로그인
+          </button>
+        </>
+      ) : (
+        <p>
+          처음이면 <b>아래 "관리자 로그인 →"</b>으로 들어가 직원을 등록한 뒤, "계정 만들기"로 그 이메일을 가입하세요. 관리자 계정은
+          직원 로그인에서 거부됩니다.
+        </p>
+      )}
     </div>
   )
 }
@@ -42,27 +62,37 @@ export function LoginForm({
   subtitle,
   onSubmit,
   footer,
+  help,
 }: {
   title: string
   subtitle: string
   onSubmit: (email: string, password: string) => Promise<void>
   footer?: ReactNode
+  help?: (fill: (email: string, password: string) => void) => ReactNode
 }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
+  const run = async (em: string, pw: string) => {
     setBusy(true)
     setError(null)
     try {
-      await onSubmit(email, password)
+      await onSubmit(em, pw)
     } catch (err) {
       setError((err as Error).message)
     } finally {
       setBusy(false)
     }
+  }
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    void run(email, password)
+  }
+  const fill = (em: string, pw: string) => {
+    setEmail(em)
+    setPassword(pw)
+    void run(em, pw)
   }
   return (
     <div className="center-card">
@@ -88,6 +118,7 @@ export function LoginForm({
           {busy ? '확인 중…' : '로그인'}
         </button>
         {footer}
+        {help?.(fill)}
       </form>
     </div>
   )

@@ -4,7 +4,7 @@ import { useAuth } from '../../auth/AuthContext'
 import { canUseAdminConsole, headcount, isOwnerAdmin } from '../../domain/access'
 import { nextPaidHoliday, todayKST, dowKo } from '../../domain/calendar'
 import { policyAt } from '../../domain/policy'
-import { ErrorText, LoginForm, useLoad } from '../../components/ui'
+import { DemoLoginHelp, ErrorText, LoginForm, useLoad } from '../../components/ui'
 
 export function AdminLogin() {
   const { user, roles, loginAdmin } = useAuth()
@@ -26,6 +26,7 @@ export function AdminLogin() {
             </Link>
           </div>
         }
+        help={(fill) => <DemoLoginHelp kind="admin" onPick={fill} />}
       />
     </div>
   )

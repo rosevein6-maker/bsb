@@ -3,7 +3,7 @@ import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom'
 import { backend } from '../../backend'
 import { useAuth } from '../../auth/AuthContext'
 import { EMP_TYPE_LABEL } from '../../domain/access'
-import { ErrorText, LoginForm } from '../../components/ui'
+import { DemoLoginHelp, ErrorText, LoginForm } from '../../components/ui'
 
 export function EmployeeLogin() {
   const { user, employee, loginEmployee } = useAuth()
@@ -25,6 +25,7 @@ export function EmployeeLogin() {
           </Link>
         </div>
       }
+      help={(fill) => <DemoLoginHelp kind="employee" onPick={fill} />}
     />
   )
 }

@@ -1,4 +1,4 @@
-import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, HashRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { RequireEmployee, RequireManager, RequireOwner } from './auth/guards'
 import { DemoBanner } from './components/ui'
@@ -8,9 +8,10 @@ import { EmployeeLayout, EmployeeLogin, EmployeeMe, EmployeeSignup } from './pag
 import { EmployeeHome, MyRecordsPage, RequestPage } from './pages/employee/WorkPages'
 import { InboxPage, OfficeIpPage, RecordsAdminPage, TeamCalendarPage } from './pages/admin/WorkAdminPages'
 
-// 단일 HTML 파일 빌드(npm run build:single)나 file:// 로 열 때는 해시 주소(#/admin)를 쓴다.
+// 단일 HTML 파일 빌드(npm run build:single)는 claude.ai 미리보기 등 주소 변경이 막힌 곳에서도 열리도록
+// 주소를 쓰지 않는 MemoryRouter를 쓴다. file:// 로 직접 연 일반 빌드는 해시 주소를 쓴다.
 const Router =
-  import.meta.env.VITE_SINGLE_FILE === '1' || location.protocol === 'file:' ? HashRouter : BrowserRouter
+  import.meta.env.VITE_SINGLE_FILE === '1' ? MemoryRouter : location.protocol === 'file:' ? HashRouter : BrowserRouter
 
 export default function App() {
   return (

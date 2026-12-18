@@ -35,7 +35,7 @@ const login = async (path, email, pw) => {
   await page.goto(BASE + path)
   await page.getByLabel('이메일').fill(email)
   await page.getByLabel('비밀번호').fill(pw)
-  await page.getByRole('button', { name: '로그인' }).click()
+  await page.getByRole('button', { name: '로그인', exact: true }).click()
 }
 const logout = () => page.getByRole('button', { name: '로그아웃' }).click()
 
